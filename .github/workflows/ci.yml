@@ -1,0 +1,29 @@
+name: Showcase QA & IP Hygiene CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Bilingual README Switcher & Parity
+        run: |
+          test -f README.md
+          test -f README.de.md
+          grep -q "README.de.md" README.md
+          grep -q "README.md" README.de.md
+      - name: Verify Python Example Syntax
+        run: |
+          python3 -m py_compile examples/python/*.py examples/scenarios/*.py
+      - name: Verify Node.js WASM Demo Syntax (if present)
+        run: |
+          if [ -f examples/node-wasm/demo.mjs ]; then node --check examples/node-wasm/demo.mjs; fi
+      - name: Verify Preview Assets & IP Hygiene
+        run: |
+          test -f samples/previews/preview.svg
+          ! grep -rnE --exclude="ci.yml" "BEGIN.*PRIVATE.*KEY|ed25519_private\.hex|C:\\\\Users\\\\" .
